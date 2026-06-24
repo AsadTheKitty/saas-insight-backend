@@ -1,0 +1,39 @@
+name: Auto Scrape SaaS Projects
+
+on:
+  schedule:
+    # Run every 6 hours
+    - cron: '0 */6 * * *'
+    # Run at 6:00 AM daily
+    - cron: '0 6 * * *'
+    # Run at 6:00 PM daily
+    - cron: '0 18 * * *'
+  workflow_dispatch:  # Allow manual trigger from GitHub UI
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      
+      - name: Install Python dependencies
+        run: |
+          cd scrappers
+          pip install -r requirements.txt
+      
+      - name: Run scraper
+        run: |
+          cd scrappers
+          python scraper.py
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      
+      - name: Log completion
+        run: echo "✅ Scraper completed at $(date)"
